@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ app_name }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .post { border: 1px solid #ddd; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .post h3 { margin-top: 0; }
+        .post-actions { margin-top: 10px; }
+        button { background: #dc3545; color: white; border: none; padding: 5px 10px; cursor: pointer; }
+        form { margin: 20px 0; }
+        input, textarea { width: 100%; padding: 10px; margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <h1>{{ app_name }}</h1>
+    
+    <form action="/add" method="post">
+        <input type="text" name="title" placeholder="Заголовок поста" required>
+        <textarea name="content" placeholder="Текст поста" rows="4" required></textarea>
+        <button type="submit">Добавить пост</button>
+    </form>
+    
+    <div id="posts">
+        {% for post in posts %}
+        <div class="post">
+            <h3>{{ post.title }}</h3>
+            <p>{{ post.content }}</p>
+            <small>{{ post.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+            <div class="post-actions">
+                <a href="/delete/{{ post.id }}">
+                    <button>Удалить</button>
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <footer>
+        <p>Показано постов: {{ posts|length }} (макс. {{ page_size }})</p>
+    </footer>
+</body>
+</html>

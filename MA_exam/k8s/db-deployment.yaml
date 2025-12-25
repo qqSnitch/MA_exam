@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: post-db
+  namespace: user-platform-exam
+  labels:
+    app: post-app
+    component: database
+    environment: exam
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: post-app
+      component: database
+  template:
+    metadata:
+      labels:
+        app: post-app
+        component: database
+        environment: exam
+    spec:
+      containers:
+      - name: sqlite-db
+        image: nouchka/sqlite3:latest
+        command: ["/bin/sh", "-c"]
+        args:
+          - |
+            mkdir -p /data && 
+            sqlite3 /data/posts.db "CREATE TABLE IF NOT EXISTS post (id INTEGER PRIMARY KEY, title TEXT, content TEXT, created_at TIMESTAMP)" &&
+            tail -f /dev/null
+        volumeMounts:
+        - name: shared-storage
+          mountPath: /data
+        ports:
+        - containerPort: 8080
+        env:
+        - name: POST_DB
+          value: "/data/posts.db"
+      volumes:
+      - name: shared-storage
+        persistentVolumeClaim:
+          claimName: post-db-pvc

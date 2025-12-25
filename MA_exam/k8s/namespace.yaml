@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: user-platform-exam
+  labels:
+    app: post-app
+    environment: exam
+    component: platform

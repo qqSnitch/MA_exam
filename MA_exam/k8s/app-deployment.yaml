@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: post-app
+  namespace: user-platform-exam
+  labels:
+    app: post-app
+    component: application
+    environment: exam
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: post-app
+      component: application
+  template:
+    metadata:
+      labels:
+        app: post-app
+        component: application
+        environment: exam
+        version: v1
+    spec:
+      containers:
+      - name: post-app
+        image: qqsnitch/post-app:latest
+        ports:
+        - containerPort: 5000
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            configMapKeyRef:
+                name: post-app-config
+                key: DATABASE_URL
+        - name: SECRET_KEY
+          valueFrom:
+            configMapKeyRef:
+                name: post-app-config
+                key: SECRET_KEY
+        - name: APP_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: post-app-config
+              key: APP_NAME
+        - name: PAGE_SIZE
+          valueFrom:
+            configMapKeyRef:
+              name: post-app-config
+              key: PAGE_SIZE
+        volumeMounts:
+        - name: shared-storage
+          mountPath: /shared-data
+      volumes:
+      - name: shared-storage
+        persistentVolumeClaim:
+          claimName: post-db-pvc
